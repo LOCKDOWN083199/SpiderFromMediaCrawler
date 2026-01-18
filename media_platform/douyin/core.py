@@ -33,11 +33,13 @@ from playwright.async_api import (
 
 import config
 from base.base_crawler import AbstractCrawler
+from config import random_sleep_time_for_dy
 from proxy.proxy_ip_pool import IpInfoModel, create_ip_pool
 from store import douyin as douyin_store
 from tools import utils
 from tools.cdp_browser import CDPBrowserManager
 from var import crawler_type_var, source_keyword_var
+from config.dy_config import ENABLE_CRAWLER_COUNT, CRAWLER_MAX_VIDEOS_BY_USER
 
 from .client import DouYinClient
 from .exception import DataFetchError
@@ -206,8 +208,9 @@ class DouYinCrawler(AbstractCrawler):
             try:
                 result = await self.dy_client.get_video_by_id(aweme_id)
                 # Sleep after fetching aweme detail
-                await asyncio.sleep(config.CRAWLER_MAX_SLEEP_SEC)
-                utils.logger.info(f"[DouYinCrawler.get_aweme_detail] Sleeping for {config.CRAWLER_MAX_SLEEP_SEC} seconds after fetching aweme {aweme_id}")
+                stop_time = random_sleep_time_for_dy(1.5, 2.1)
+                await asyncio.sleep(stop_time)  # config.CRAWLER_MAX_SLEEP_SEC
+                utils.logger.info(f"[DouYinCrawler.get_aweme_detail] Sleeping for {stop_time} seconds after fetching aweme {aweme_id}")
                 return result
             except DataFetchError as ex:
                 utils.logger.error(f"[DouYinCrawler.get_aweme_detail] Get aweme detail error: {ex}")
@@ -290,6 +293,12 @@ class DouYinCrawler(AbstractCrawler):
             if aweme_item is not None:
                 await douyin_store.update_douyin_aweme(aweme_item=aweme_item)
                 await self.get_aweme_media(aweme_item=aweme_item)
+
+                # 获取视频后休眠
+                stop_time = random_sleep_time_for_dy()
+                await asyncio.sleep(stop_time)  # config.CRAWLER_MAX_SLEEP_SEC
+                utils.logger.info(
+                    f"[douyin.core.fetch_creator_video_detail] 爬取一个视频后已休眠 {stop_time} s")
 
     async def create_douyin_client(self, httpx_proxy: Optional[str]) -> DouYinClient:
         """Create douyin client"""
