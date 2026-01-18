@@ -30,6 +30,7 @@ from base.base_crawler import AbstractApiClient
 from proxy.proxy_mixin import ProxyRefreshMixin
 from tools import utils
 from var import request_keyword_var
+from config.dy_config import ENABLE_CRAWLER_COUNT, CRAWLER_MAX_VIDEOS_BY_USER
 
 if TYPE_CHECKING:
     from proxy.proxy_ip_pool import ProxyIpPool
@@ -321,15 +322,25 @@ class DouYinClient(AbstractApiClient, ProxyRefreshMixin):
         posts_has_more = 1
         max_cursor = ""
         result = []
-        while posts_has_more == 1:
+        video_count = 0
+        is_final = False
+        while posts_has_more == 1 and (not ENABLE_CRAWLER_COUNT or video_count <= CRAWLER_MAX_VIDEOS_BY_USER): # 支持通过配置文件指定获取视频的数量
             aweme_post_res = await self.get_user_aweme_posts(sec_user_id, max_cursor)
             posts_has_more = aweme_post_res.get("has_more", 0)
             max_cursor = aweme_post_res.get("max_cursor")
             aweme_list = aweme_post_res.get("aweme_list") if aweme_post_res.get("aweme_list") else []
-            utils.logger.info(f"[DouYinClient.get_all_user_aweme_posts] get sec_user_id:{sec_user_id} video len : {len(aweme_list)}")
+            video_count += len(aweme_list)
+            if video_count > CRAWLER_MAX_VIDEOS_BY_USER:
+                gap = video_count - CRAWLER_MAX_VIDEOS_BY_USER
+                aweme_list = aweme_list[:len(aweme_list) - gap]
+                is_final = True
+            utils.logger.info(
+                f"[DouYinClient.get_all_user_aweme_posts] get sec_user_id:{sec_user_id} video len : {len(aweme_list)}")
             if callback:
                 await callback(aweme_list)
             result.extend(aweme_list)
+            if is_final:
+                break
         return result
 
     async def get_aweme_media(self, url: str) -> Union[bytes, None]:
