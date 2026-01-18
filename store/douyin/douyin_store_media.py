@@ -129,4 +129,5 @@ class DouYinVideo(AbstractStoreVideo):
         f_in_all_out_path = f'{self.video_store_path}/all_out/{aweme_id}_{extension_file_name}' #_{str(time.strftime("%Y-%m-%d %H:%M:%S"))}
         async with aiofiles.open(f_in_all_out_path, 'wb') as f:
             await f.write(video_content)
-            utils.logger.info(f"[DouYinVideoStoreImplement.save_video] save video {save_file_name} success ...")
+            utils.logger.info(
+                f"[自定][DouYinVideoStoreImplement.save_video] save video {f_in_all_out_path} success ...")
