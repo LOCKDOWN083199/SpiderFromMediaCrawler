@@ -124,3 +124,14 @@ from .ks_config import *
 from .weibo_config import *
 from .tieba_config import *
 from .zhihu_config import *
+
+
+# ===============自定义函数===================
+def random_sleep_time_for_xhs() -> float:
+    sleep_time: float = round(random.uniform(2, 5), 3)
+    return sleep_time
+
+
+def random_sleep_time_for_dy(start: float | int = 3, end: float | int = 5) -> float:
+    sleep_time: float = round(random.uniform(start, end), 3)
+    return sleep_time
