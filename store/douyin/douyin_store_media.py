@@ -113,8 +113,20 @@ class DouYinVideo(AbstractStoreVideo):
         Returns:
 
         """
-        pathlib.Path(self.video_store_path + "/" + aweme_id).mkdir(parents=True, exist_ok=True)
-        save_file_name = self.make_save_file_name(aweme_id, extension_file_name)
-        async with aiofiles.open(save_file_name, 'wb') as f:
+        # [自定]所有视频都在 all_out 目录下复制一份
+        if not pathlib.Path(self.video_store_path + "/" + 'all_out').exists():
+            pathlib.Path(self.video_store_path + "/" + 'all_out').mkdir(parents=True, exist_ok=True)
+
+        # 原始方案:按视频id创建目录然后存放视频
+        # pathlib.Path(self.video_store_path + "/" + aweme_id).mkdir(parents=True, exist_ok=True)
+        # save_file_name = self.make_save_file_name(aweme_id, extension_file_name)
+        # async with aiofiles.open(save_file_name, 'wb') as f:
+        #     await f.write(video_content)
+        #     utils.logger.info(f"[DouYinVideoStoreImplement.save_video] save video {save_file_name} success ...")
+
+        # 新方案:所有视频放在同一个文件夹
+        # 新文件格式: aweme_id+'yyyy_mm_dd_hh_mm_ss'+extension_file_name
+        f_in_all_out_path = f'{self.video_store_path}/all_out/{aweme_id}_{extension_file_name}' #_{str(time.strftime("%Y-%m-%d %H:%M:%S"))}
+        async with aiofiles.open(f_in_all_out_path, 'wb') as f:
             await f.write(video_content)
             utils.logger.info(f"[DouYinVideoStoreImplement.save_video] save video {save_file_name} success ...")
