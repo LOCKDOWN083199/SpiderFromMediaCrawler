@@ -20,6 +20,10 @@
 # 抖音平台配置
 PUBLISH_TIME_TYPE = 0
 
+# 控制爬用户的前多少个视频数量
+ENABLE_CRAWLER_COUNT = True
+CRAWLER_MAX_VIDEOS_BY_USER = 3
+
 # 指定DY视频URL列表 (支持多种格式)
 # 支持格式:
 # 1. 完整视频URL: "https://www.douyin.com/video/7525538910311632128"
